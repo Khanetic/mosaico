@@ -29,7 +29,7 @@ from .helpers import _from_timestamp_ns
 from .metadata import LeRobotEpisode, LeRobotFeature, LeRobotInfo
 from .metadata.episode import LeRobotEpisodeVideo
 from .metadata.feature import _EPISODE_INDEX_COLUMN, _FRAME_INDEX_COLUMN
-from .metadata.stats import _IMAGE_BYTES_FIELD, _sample_indices
+from .metadata.stats import _IMAGE_BYTES_FIELD
 from .mosaico_loader import (
     _DEFAULT_CHUNKS_SIZE,
     _DEFAULT_DATA_FILES_SIZE_IN_MB,
@@ -407,8 +407,9 @@ class LeRobotWriter:
     (see `_get_or_create_encoders`).
 
     With a `video_samples_path`, the source images of the frames sampled for the stats of the
-    videos (see `_sample_indices`) are also written there, for `compute_episode_stats`. The
-    file is closed with the writer, never deleted: its caller deletes it.
+    videos (see `LeRobotEpisode.sampled_frames`) are also written there, for
+    `compute_episode_stats`. The file is closed with the writer, never deleted: its caller
+    deletes it.
 
     A data or video file is written to a temporary file next to it (see `_tmp_path`), renamed
     once it is complete: when the next episode goes to another file, or when the writer is
@@ -773,7 +774,7 @@ class LeRobotWriter:
                 `_to_lerobot_rb`).
             batches (Dict[str, pa.RecordBatch]): The slice, by Mosaico topic.
             sampled (pa.Array): The `frame_index` of the sampled frames of the episode (see
-                `_sample_indices`).
+                `LeRobotEpisode.sampled_frames`).
         """
         frame_index = rows.column(_FRAME_INDEX_COLUMN)
         images = [
@@ -855,8 +856,7 @@ class LeRobotWriter:
 
         file_writer = self._get_or_create_writer(episode.length)
         video_encoders = self._get_or_create_encoders(episode.length)
-        # The frames whose images go into the stats of the videos
-        sampled = _sample_indices(episode.length)
+        sampled = pa.array(episode.sampled_frames, pa.int64())
 
         # The slices not written yet: kept as a list, not concatenated, to copy them only once
         buffer: List[pa.RecordBatch] = []
