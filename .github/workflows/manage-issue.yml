@@ -25,6 +25,13 @@ jobs:
               issue_number: issue.number,
             }
 
+            // Security reports opened by a workflow, such as a RustSec
+            // advisory or a Miri run, follow no form and need no triage
+            if (issue.title.startsWith('RUSTSEC') || issue.title === 'Miri Execution Report') {
+              await github.rest.issues.addLabels({ ...target, labels: ['security report'] })
+              return
+            }
+
             // The API version of the issue field endpoints, which set the
             // priority
             const apiVersion = { 'X-GitHub-Api-Version': '2026-03-10' }
