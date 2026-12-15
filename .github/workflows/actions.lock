@@ -22,6 +22,8 @@ workflows:
     '.github/workflows/docs-py.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.2'
+    '.github/workflows/manage-issue.yml':
+        - 'actions/github-script@v9.0.0'
     '.github/workflows/mosaicod-ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
