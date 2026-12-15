@@ -24,7 +24,6 @@ body:
         - mosaicod
         - Python SDK
         - CLI
-        - Other
     validations:
       required: true
   - type: textarea

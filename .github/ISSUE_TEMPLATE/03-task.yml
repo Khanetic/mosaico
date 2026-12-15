@@ -26,7 +26,6 @@ body:
         - CLI
         - CI
         - Documentation
-        - Other
     validations:
       required: true
   - type: textarea
